@@ -1452,14 +1452,14 @@ function pickPhoto(f){
 }
 
 const NF_X='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>';
-const XPT_TASK='<b>XP for tasks</b><br>Done: High +30 · Medium +20 · Low +5.<br>Missed (the day ends unfinished): High −80 · Medium −60 · Low −50.';
-const XPT_HABIT='<b>XP for habits</b><br>Done: High +30 · Medium +20 · Low +5.<br>Missed: High −100 · Medium −80 · Low −75. Counted for every scheduled day you skip, or for every week that ends below its target for "few times a week" habits.';
+const XPT_TASK='<b>XP for tasks</b><br>Done: the Level you choose decides the reward. Heavy +30 · Medium +20 · Light +10.<br>Missed (the day ends unfinished): the Priority decides the penalty. High −80 · Medium −60 · Low −50.';
+const XPT_HABIT='<b>XP for habits</b><br>Done: the Level you choose decides the reward. Heavy +30 · Medium +20 · Light +10.<br>Missed: the Priority decides the penalty. High −100 · Medium −80 · Low −75. Counted for every scheduled day you skip, or for every week that ends below its target for "few times a week" habits.';
 const XPT_GOAL='<b>Winning a trophy</b><br>Duelist Cup 100 · Regional Cup 100 · Community Shield 150 · Carabao Cup 250 · FA Cup 250 · Premier League 500 · UCL / UEL 1000 · Club World Cup 2000 XP.<br>Priority bonus: Low +50 · Medium +150 · High +300.<br><br><b>Losing a goal (deadline passes)</b><br>Duelist / Regional Cup −150 · Community Shield −200 · Carabao / FA Cup −300 · Premier League −500 · UCL / UEL −1000 · Club World Cup −2000 XP.';
 const XPT_CHAL='<b>XP for challenges</b><br>Completed: +1000 XP for every cup.<br>Failed (all tokens used): −1200 XP for every cup.';
 const XPT_ACH='<b>XP for achievements</b><br>Rank D +10 · Rank C +30 · Rank B +50 · Rank A +100 · Rank S +200 · Rank S+ +500 XP.';
 const xpGuideHtml=()=>'<h3 class="pmt">How XP works</h3><p class="hint" style="text-align:left;margin:0">XP decides your level (0 to 365). It goes up when you succeed and down when you fail, so your level can go both up and down. XP never drops below 0.<br><br>'+XPT_TASK+'<br><br>'+XPT_HABIT+'<br><br>'+XPT_ACH+'<br><br>'+XPT_GOAL+'<br><br>'+XPT_CHAL+'</p>';
 const NF_H={
-  task:'Enter a title, date, and time for your activity. Priority decides how important it is. Link-up connects the task to a goal, so goal progress rises when the task is completed.<br><br>'+XPT_TASK,
+  task:'Enter a title, date, and time for your activity. Priority shows how important it is today, and decides the XP penalty if you miss it. Level decides the XP reward when you finish it. Link-up connects the task to a goal, so goal progress rises when the task is completed.<br><br>'+XPT_TASK,
   habit:'A habit only appears on the days you choose in How Often. Light purple means the day is selected, dark purple means it is not. Link-up connects the habit to a goal.<br><br>'+XPT_HABIT,
   goal:'Choose a cup first, because the cup decides the goal\'s duration range. Study Session is the total study hours, Project Session is the total practice results to complete. Goal progress follows the sessions you complete.<br><br>'+XPT_GOAL,
   chal:'A challenge runs for 1 year. You start with a number of tokens, and each slip-up costs 1 token. If you run out of tokens, the challenge fails.<br><br>'+XPT_CHAL
@@ -2507,13 +2507,13 @@ const thr=L=>THR[Math.max(0,Math.min(L,MAXLV))];
 const lvOf=xp=>{let lo=0,hi=MAXLV;while(lo<hi){const m=(lo+hi+1)>>1;if(THR[m]<=xp)lo=m;else hi=m-1}return lo};
 const LVT=[[10,'Academy Player'],[30,'Academy Prospect'],[60,'Academy Best Player'],[90,'Debutant'],[110,'Wonderkid'],[150,'Youth Star'],[180,'Reserve Team'],[210,'First Team'],[240,'Key Player'],[280,'Superstar'],[310,'World Class'],[330,'Legend'],[364,'Iconic Player'],[365,'G.O.A.T']];
 const lvTitle=L=>(LVT.find(x=>L<=x[0])||LVT[LVT.length-1])[1];
-const XP_PRI={hi:30,mid:20,lo:5},XP_TPEN={lo:50,mid:60,hi:80},XP_HPEN={lo:75,mid:80,hi:100};
+const XP_LV={light:10,mid:20,heavy:30},XP_TPEN={lo:50,mid:60,hi:80},XP_HPEN={lo:75,mid:80,hi:100};
 const XP_RANK={D:10,C:30,B:50,A:100,S:200,'S+':500};
 const XP_CUP={duelist:100,community:100,regional:150,leaguecup:250,national:250,league:500,cl1:1000,cl2:1000,world:2000};
 const XP_CUPB={lo:50,mid:150,hi:300};
 const XP_GPEN={duelist:150,community:150,regional:200,leaguecup:300,national:300,league:500,cl1:1000,cl2:1000,world:2000};
 const XP_CH=1000,XP_CHPEN=1200;
-const xpOf=x=>XP_PRI[x.prio]||20;
+const xpOf=x=>XP_LV[x.w]||20;
 const xpChip=x=>'<span class="xpc">+'+xpOf(x)+' XP</span>';
 const cupXp=g=>(XP_CUP[g.trophy]||0)+(XP_CUPB[g.priority]||0);
 function xpParts(){
@@ -2765,7 +2765,7 @@ function lobbyTap(){
   setTimeout(()=>l.classList.add('out'),120);
   setTimeout(()=>{lobbyStart();l.classList.remove('out');b.classList.remove('tap');delete b.dataset.busy},520);
 }
-const APP_VER='1.58.0';
+const APP_VER='1.59.1';
 (function(){const v=document.getElementById('lver');if(v)v.textContent='Tendo v'+APP_VER})();
 function lobbyStart(){
   document.getElementById('lobby').hidden=true;
