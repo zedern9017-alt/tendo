@@ -1384,13 +1384,29 @@ function dayStat(d){
   habits.forEach(h=>{if(sched(h,d)&&(h.freq!=='weekly'||isLogged(h,d))&&isLogged(h,d)&&h.start&&h.end)min+=Math.max(0,toMin(h.end)-toMin(h.start))});
   return {...x,min};
 }
+const dayXpNet=d=>{
+  let t=dayXp(d);
+  if(d<TODAY){
+    list(d).forEach(x=>{if(!x.done)t-=XP_TPEN[x.prio]||60});
+    habits.forEach(k=>{
+      const hp=XP_HPEN[k.prio]||80;
+      if(k.freq==='weekly'){const w=weekStart(d);if(shift(w,6)===d&&w>=weekStart(k.created)&&weekCount(k,w)<k.target&&(!k.stopped||d<k.stopped))t-=hp}
+      else if(sched(k,d)&&!isLogged(k,d))t-=hp;
+    });
+  }
+  ACH.forEach(a=>{if(ach[a.id]&&ach[a.id].d===d)t+=XP_RANK[a.k]||0});
+  goals.forEach(g=>{if(g.achieved&&g.achievedAt===d)t+=cupXp(g);else if(goalStatus(g)==='lost'&&g.end===d)t-=XP_GPEN[g.trophy]||0});
+  challenges.forEach(c=>{if(c.end===d){const s=cStatus(c);if(s==='selesai')t+=XP_CH;else if(s==='habis')t-=XP_CHPEN}});
+  return t;
+};
+const fmtXp=n=>(n>0?'+':n<0?'\u2212':'')+Math.abs(n)+' XP';
 const fmtHM=m=>m?(Math.floor(m/60)?Math.floor(m/60)+'h':'')+(m%60?(Math.floor(m/60)?' ':'')+m%60+'m':''):'0m';
 function showDayPop(cell,ds){
   const cal=cell.closest('.cal');if(!cal)return;
   const x=dayStat(ds),dt=parse(ds),lv=dayLv(ds),p=document.createElement('div');
   p.className='dpop';p.dataset.d=ds;p.setAttribute('role','dialog');
   p.innerHTML='<div class="dph"><b>'+dt.getDate()+'</b><span><small>'+WDN[dt.getDay()]+'</small><em>'+MID[dt.getMonth()]+'</em></span><i style="background:'+LVC[lv].f+'"></i></div>'
-    +(x.total?'<div class="dpr"><span>Completed Activity</span><b>'+x.done+'/'+x.total+'</b></div><div class="dpr"><span>Completion Rate</span><b>'+x.pct+'%</b></div><div class="dpr"><span>Total Productivity Time</span><b>'+fmtHM(x.min)+'</b></div>':'<div class="dpn">No activities on this day.</div>');
+    +(x.total?'<div class="dpr"><span>Completed Activity</span><b>'+x.done+'/'+x.total+'</b></div><div class="dpr"><span>Completion Rate</span><b>'+x.pct+'%</b></div><div class="dpr"><span>XP Earned</span><b style="color:'+(dayXpNet(ds)>0?'#12A87E':dayXpNet(ds)<0?'#D92D2D':'inherit')+'">'+fmtXp(dayXpNet(ds))+'</b></div>':'<div class="dpn">No activities on this day.</div>');
   cal.appendChild(p);
   const cr=cal.getBoundingClientRect(),r=cell.getBoundingClientRect(),w=p.offsetWidth;
   let left=r.left-cr.left+r.width/2-w/2;left=Math.max(4,Math.min(cr.width-w-4,left));
@@ -2765,7 +2781,7 @@ function lobbyTap(){
   setTimeout(()=>l.classList.add('out'),120);
   setTimeout(()=>{lobbyStart();l.classList.remove('out');b.classList.remove('tap');delete b.dataset.busy},520);
 }
-const APP_VER='1.59.1';
+const APP_VER='1.60.0';
 (function(){const v=document.getElementById('lver');if(v)v.textContent='Tendo v'+APP_VER})();
 function lobbyStart(){
   document.getElementById('lobby').hidden=true;
